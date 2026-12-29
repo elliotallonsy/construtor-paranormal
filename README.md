@@ -19,7 +19,7 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 - Externo: terra, seis cercas e três muros, todos com portão. Dois portões seguidos viram um portão duplo
 - Telhados: shingle, metal, varanda com colunas automáticas, reto e de barro. Um clique cobre a casa inteira
 - Mais de 150 móveis e objetos, girados e em várias cores: sala, quarto, escritório, cozinha, banheiro, igreja, paranormal, depósito, rua e cemitério, com decorações de mesa e de altar
-- Versões: 43 objetos vêm com ou sem os complementos (arma com balas, só a arma, só as balas), num painel ao lado do catálogo ou no botão direito
+- Versões: 46 objetos vêm com ou sem os complementos (arma com balas, só a arma, só as balas), num painel ao lado do catálogo ou no botão direito
 - **Duplicar**: um clique copia piso, parede, porta, cerca, telhado ou objeto com a mesma cor, giro e versão. A barra guarda os últimos usados
 - **Grafite**: marque uma área da parede ou do piso, de até 4,5 m, e pinte com spray, pincel, marcador ou giz
 - Objetos e personagens sobem nos móveis ao arrastar, e o móvel carrega junto o que está em cima dele
