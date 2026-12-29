@@ -7,7 +7,7 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 ## O que faz
 
 - Grade infinita, em que cada quadrado vale 1,5 m
-- Chão e paredes cinza, por clique, linha, área ou sala fechada
+- Chão e paredes de madeira ou cinza, por clique, linha, área ou sala fechada
 - Vãos de porta e janela em qualquer ponto da parede, de 30 em 30 cm
 - Apagar, desfazer e refazer
 - Vários mapas, salvos sozinhos no navegador
@@ -29,5 +29,5 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 
 ## Código
 
-Tudo está em `index.html`, sem etapa de build. O 3D usa three.js e os sons são gerados na hora pelo navegador.
+O jogo está em `index.html`, sem etapa de build. As texturas e molduras de madeira ficam em `madeira/` e foram feitas no Blender com `blender/fazer_madeira.py`. O 3D usa three.js e os sons são gerados na hora pelo navegador.
 O site é a branch `main`: cada envio atualiza a página em alguns minutos.
