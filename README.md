@@ -1,2 +1,32 @@
-# construtor-paranormal
-Construtor de mapas 3D para RPG, em grade infinita, direto no navegador
+# Construtor de mapas paranormais
+
+Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. Projeto de fã, sem ligação oficial.
+
+**Abrir:** https://elliotallonsy.github.io/construtor-paranormal/
+
+## O que faz
+
+- Grade infinita, em que cada quadrado vale 1,5 m
+- Chão e paredes cinza, por clique, linha, área ou sala fechada
+- Apagar, desfazer e refazer
+- Vários mapas, salvos sozinhos no navegador
+- Baixar e abrir mapas em arquivo, em **Mapas**
+
+## Controles
+
+| Ação | Controle |
+|---|---|
+| Usar a ferramenta | Botão esquerdo |
+| Olhar ao redor | Segurar o scroll ou o botão direito |
+| Girar em volta do centro | Alt + scroll |
+| Andar e virar | W A S D, Q E |
+| Mover arrastando | Espaço + botão esquerdo |
+| Zoom | Scroll |
+| Ferramentas | 1 a 4 |
+| Vista de cima, paredes baixas, grade, enquadrar, som | T, H, G, F, M |
+| Desfazer, refazer | Ctrl+Z, Ctrl+Y |
+
+## Código
+
+Tudo está em `index.html`, sem etapa de build. O 3D usa three.js e os sons são gerados na hora pelo navegador.
+O site é a branch `main`: cada envio atualiza a página em alguns minutos.
