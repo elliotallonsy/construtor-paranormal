@@ -335,8 +335,8 @@ function texMat(file,kind,avgKey=file,opt={}){
       #endif
       float lum=dot(tint,vec3(.3,.6,.1));${mixed?'tw=smoothstep(.40,.60,cloud(vAt.xz*.25+5.)*.6+cloud(vAt.xz*.75)*.4);tw2=smoothstep(.44,.60,cloud(vAt.xz*.25+1.7)*.55+cloud(vAt.xz*1.)*.45);':''}vec3 tx=${mixed?'tri(map)':'texture2D(map,vMapUv)'}.rgb,rel=pow(max(tx/vec3(${avg}),vec3(.02)),vec3(${lawn?'1.35':/cascalho|fibro/.test(file)?'.62':/madeira.piso/.test(file)?'.74':/asfalto-(gasto|trinc)/.test(file)?'.66':'mix(1.,.5,smoothstep(.05,.5,lum))'}));
       ${/tijolo|ondas|ceramico/.test(file)?'rel=mix(tx*2.1/tint,rel,smoothstep(.3,.7,texture2D(roughnessMap,vRoughnessMapUv).b));':''}
-      ${mixed&&lawn?'rel*=mix(vec3(1.),mix(vec3(1.34,1.10,.70),vec3(.70,.88,.78),smoothstep(.3,.7,cloud(vAt.xz*.75+3.)*.6+cloud(vAt.xz*2.)*.4)),.55*(1.-smoothstep(.03,.22,length(fwidth(vAt.xz)))));':''}
-      diffuseColor.rgb*=rel${lawn?'*.60':''};`+(kind==='wall'?'diffuseColor.rgb*=mix(1.,.5,vTop);':'')+(kind==='leaf'||kind==='slab'?'':'diffuseColor.rgb*=.74+.5*cloud('+(isFloor?'vAt.xz':'vec2(vAt.x+vAt.z,vAt.y*2.)')+'/4.);'))
+      ${mixed&&lawn?'rel*=mix(vec3(1.),mix(vec3(1.34,1.10,.70),vec3(.70,.88,.78),smoothstep(.3,.7,cloud(vAt.xz*.75+3.)*.6+cloud(vAt.xz*2.)*.4)),.55*(1.-smoothstep(.03,.13,length(fwidth(vAt.xz)))));':''}
+      diffuseColor.rgb*=rel${lawn?'*.60':''};`+(kind==='wall'?'diffuseColor.rgb*=mix(1.,.5,vTop);':'')+(kind==='leaf'||kind==='slab'?'':isFloor?'diffuseColor.rgb*=mix(.74+.5*cloud(vAt.xz/4.),.99,smoothstep(.04,.16,length(fwidth(vAt.xz))));':'diffuseColor.rgb*=.74+.5*cloud(vec2(vAt.x+vAt.z,vAt.y*2.)/4.);'))
       .replace('#include <color_fragment>','#include <color_fragment>\n'+(opt.mask?SOIL:'')+(opt.wet?WET+'diffuseColor.rgb*=mix(.62,.34,puddle);':'')+(opt.mark?MARK[opt.mark](opt.turn?'vAt.zx':'vAt.xz'):'')+(isFloor?`{vec2 w=fwidth(vAt.xz),g=abs(fract(vAt.xz-.5)-.5)/w;float l=(1.-min(min(g.x,g.y)/1.3,1.))*(1.-smoothstep(.2,.6,max(w.x,w.y)));diffuseColor.rgb=mix(diffuseColor.rgb,lum>.16?vec3(.05):vec3(.42,.36,.3),l*(lum>.16?.55:.38)*gridOn);}`:''))};
   if(mixed){const go=m.onBeforeCompile;m.onBeforeCompile=p=>{go(p);for(const [n,k] of [['normal_fragment_maps','normalMap'],['roughnessmap_fragment','roughnessMap']])p.fragmentShader=p.fragmentShader.replace('#include <'+n+'>','/*'+n+'*/\n'+THREE.ShaderChunk[n].replace(new RegExp('texture2D\\( '+k+', \\w+ \\)','g'),'tri('+k+')')+'\n/*fim '+n+'*/')}}
   if(opt.wet){const go=m.onBeforeCompile;m.onBeforeCompile=p=>{go(p);p.fragmentShader=p.fragmentShader.replace('/*fim roughnessmap_fragment*/','roughnessFactor=mix(roughnessFactor*.7,.24,puddle);').replace('/*normal_fragment_maps*/','vec3 flat0=normal;').replace('/*fim normal_fragment_maps*/','normal=normalize(mix(normal,flat0,puddle));')}}
@@ -1605,7 +1605,7 @@ async function importMap(file){
   fmsg('Abrindo…');
   const m={id:mapId(),name:String(j.nome||'Mapa importado').slice(0,60),created:Date.now(),amb:AMBS[j.ambiente]?j.ambiente:0};
   for(const b of ok)await store.putChunk(m.id,b.k,chunkBody(b.k,readChunk(b)));
-  await store.putMap(m);maps.push(m);await openMap(m);fit();fmsg('');$('dmaps').close();
+  await store.putMap(m);maps.push(m);await openMap(m);fit();if(typeof file==='string'){Object.assign(cam,{x:7,y:0,z:0,yaw:-.62,pitch:.42,dist:25});aim()}fmsg('');$('dmaps').close();
 }
 const guard=f=>f().catch(e=>{console.error(e);status('Não deu certo. Tente de novo.',true)});
 async function boot(){
