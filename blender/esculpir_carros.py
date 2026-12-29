@@ -47,10 +47,14 @@ VAN=(-171.,165.)
 def furgao(pasta): # caixa alta de teto quase reto e quina curta, como na primeira versão
     b=Barro((-300,18,-3.2),(302,234,104),1.6);X,Y,Z=b.X,b.Y,b.Z;p=(X,Y,Z);ro=np.minimum(*[np.hypot(X-w,Y-35) for w in VAN])
     W=92-2*np.clip((-X-220)/70,0,1)**2;lado=-np.clip(Y-104,0,200)*.018-.00022*np.clip(Y-104,0,200)**2-.00035*np.clip(104-Y,0,200)**2-.000012*(X-30)**2-3*np.clip((42-Y)/14,0,1)**2
+    rampa=lambda v,a,b,k:np.clip((v-a)/k,0,1)*np.clip((b-v)/k,0,1);liso=lambda t:t*t*(3-2*t)
+    for a,c in((-74,34),(54,266)):lado=lado-1.7*liso(rampa(X,a,c,5.))*liso(rampa(Y,137,197,5.)) # chapas estampadas no lugar das janelas
+    lado=lado+1.5*np.exp(-((Y-120)/3.6)**2)*np.clip((X+262)/30,0,1)-.9*liso(rampa(Y,50,84,5.))*liso(rampa(X,-116,112,6.)) # vinco na cintura e almofada embaixo
+    lado=lado+2.6*np.exp(-((ro-46)/3.4)**2)*(Y<92) # beiço dos para-lamas
     pf=-(X-.0005*Z**2+218)*.875+(Y-128)*.485;Tt=219-.0011*Z**2-.00012*(X-40)**2
     alto=sm(sm(Z-(W+lado),Y-Tt,9),pf,8);nariz=sm(sm(Z-(W+lado),Y-(119+(X+280)*.13-.0004*Z**2),8),sm((-284+3*(Z/92)**2+.13*np.clip(Y-70,0,90))-X,X+150,6),8)
     d=su(alto,nariz,2);d=sm(d,X-(284-.012*np.clip(Y-120,0,200)),7);d=sm(d,30-Y,3)
-    d=ss(d,caixa(p,(-310,80,-90),(-275.5,100,47),1.),.5);d=np.maximum(d,-np.maximum(ro-41.5,58-Z));cheio=d.copy()
+    d=np.maximum(d,-np.maximum(ro-41.5,58-Z));cheio=d.copy()
     oco=np.maximum(np.maximum(d+4.2,48-Y),np.maximum(-208-X,X-292));oco=np.maximum(oco,np.where(ro<46,Z-54,-99));d=np.maximum(d,-oco);Tj=Y-(Tt-26)
     j=sm(sm(pf+12,X+104,2),sm(Tj,134-Y,2),2);d=np.maximum(d,-np.maximum(j,50-Z));wj=W+lado;d=np.maximum(d,-sm(sm(Z-(wj-13),136-Y,2),sm(Tj+2,np.abs(pf)-10,1),2))
     # as duas folhas de trás são chapas planas com janela, montadas no jogo
@@ -59,8 +63,8 @@ def furgao(pasta): # caixa alta de teto quase reto e quina curta, como na primei
     V=[vidro(lambda u,t:(px(alto(u,t),u*(larg(alto(u,t))-12)),alto(u,t),u*(larg(alto(u,t))-12)),np.linspace(-1,1,7),(0,1))];V2=[vidro(lambda u,y:(px(y,84)+11+(-103-px(y,84)-11)*u,y,larg(y)-2.6),(0,.5,1),(133,194))]
     F=[M.faixa(-270,277,(90,96,102)),M.faixa(-270,277,(104.5,107))]
     L=dict(frestas=[M.linha([(-212,118),(-212,82)]),M.linha([(-96,204),(-96,45)],12),M.linha([(-84,204),(-84,45)],12),M.linha([(44,204),(44,45)],12)]+[M.linha([(x,0),(x,72)],18,'y') for x in (-110,-35,40,115,190)],
-      frisos=[M.linha([(-60,121),(270,121)],24),M.linha([(-140,204.5),(268,204.5)],24)],faixas=F,vidros=V,vidrosl=V2)
-    grava('van',b,d,4000,pasta+'/van.json',extra=L,meio=True,ao=.2,agg=4)
+      frisos=[M.linha([(-60,127),(270,127)],24),M.linha([(-140,204.5),(268,204.5)],24)],faixas=F,vidros=V,vidrosl=V2)
+    grava('van',b,d,5200,pasta+'/van.json',extra=L,meio=True,ao=.2,agg=4)
 if __name__=='__main__':
     for f in (sedan,furgao):
         if len(sys.argv)<3 or sys.argv[2]==f.__name__:f(sys.argv[1])
