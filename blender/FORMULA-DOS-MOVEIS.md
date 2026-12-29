@@ -19,3 +19,5 @@ Saiu de quatro rodadas com um revisor de arte, sempre com fotos da peça sozinha
 - `movMat`, em `index.html`: a pintura (rampa de cor, quina gasta, sombra de contato, luz no topo).
 - `craft`: a oficina. `b` caixa chanfrada, `l` torneado, `m` moldura, `e` recorte, `p` tubo, `loft` corpo que afina, `cush`, `pil` e `cloth` para tecido.
 - `MODELS`: uma receita por objeto, em centímetros. `ob(...)` põe a peça no catálogo; `SURF` diz a altura em que outras coisas pousam nela; `GLOWS`, se ela acende.
+- `abre`: a parte que se mexe (`{eixo,piv,ang}` gira, `{desl}` corre). `porta` e `drawer` já usam. `vao` é o corpo que fica oco quando aberto, e o recheio vai em `if(o.vazado)`. O número do objeto entra em `ABRE`, e em `TAMPA` se algo em cima impede de abrir.
+- `barro`: peça esculpida em `blender/esculpir.py`. O relevo fino das penas é textura (`props/asa-*`), não polígono.

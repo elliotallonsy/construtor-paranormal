@@ -20,10 +20,11 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 - Telhados: shingle, metal, varanda com colunas automáticas, reto e de barro. Um clique cobre a casa inteira
 - Mais de 150 móveis e objetos, girados e em várias cores: sala, quarto, escritório, cozinha, banheiro, igreja, paranormal, depósito, rua e cemitério, com decorações de mesa e de altar
 - Versões: 46 objetos vêm com ou sem os complementos (arma com balas, só a arma, só as balas), num painel ao lado do catálogo ou no botão direito
+- **Móveis que abrem**: 26 objetos, com clique, E ou botão direito, e com alguma coisa dentro (baú, guarda-roupa, armários, gavetas, geladeira, fogões, cofre, caixão, jaula, cabine, lixo, caixa de correio, porta-malas do sedã e traseira do furgão)
 - **Duplicar**: um clique copia piso, parede, porta, cerca, telhado ou objeto com a mesma cor, giro e versão. A barra guarda os últimos usados
 - **Grafite**: marque uma área da parede ou do piso, de até 4,5 m, e pinte com spray, pincel, marcador ou giz
 - Objetos e personagens sobem nos móveis ao arrastar, e o móvel carrega junto o que está em cima dele
-- Na rua e na natureza: poste com fiação automática, placas, hidrante, caixa de correio, lata de lixo, sedã antigo, letreiro de motel, bomba de gasolina, pinheiro, árvores, arbusto, lápide e cruz
+- Na rua e na natureza: poste com fiação automática, placas, hidrante, caixa de correio, lata de lixo, sedã antigo, furgão, letreiro de motel, bomba de gasolina, pinheiro, árvores, arbusto, lápide e cruz
 - Céu: dia, nublado, fim de tarde, noite, neblina e tabuleiro (fundo preto). O desgaste das superfícies é ajustável
 - Dois mapas de exemplo em **Mapas**: um casarão (salão, escritório, capela, dormitório, cozinha, banheiro, garagem) e uma parada de estrada
 
@@ -34,7 +35,8 @@ O botão **Jogar** (F2) trava o cenário e troca a imagem: sombra de contato, n�
 - Personagens provisórios (tortas): adicionar, renomear, ocultar, excluir e arrastar livremente. Alt encaixa na grade e Esc desfaz o arrasto
 - Botão direito no cenário: mover, girar, deletar, abrir, acender ou apagar
 - Menu lateral (seta na borda, ou Q): hora do dia, sol, lua, nuvens, chuva, tempestade, neve, cinzas, névoa e sua cor, luzes, elementos do Outro Lado e imagem
-- Tudo fica guardado no mapa
+- O que muda no cenário (móvel movido, apagado, girado ou aberto, porta, grafite) vale só no Jogar: ao voltar para Construir, tudo está no lugar. Na próxima vez, o Jogar continua de onde parou, e **Cenário** no menu põe tudo de volta
+- Personagens, clima e imagem ficam guardados no mapa
 
 ## Salas iluminadas
 
@@ -47,6 +49,8 @@ Ferramenta **Luz** (I): clique numa sala fechada e escolha entre arandelas, lust
 - Apagar, desfazer e refazer
 - Vários mapas, salvos sozinhos no navegador
 - Baixar e abrir mapas em arquivo, em **Mapas**
+
+As luminárias que pendem do teto somem quando o teto acima delas não aparece. A luz continua, e a ferramenta Luz mostra todas.
 
 ## Controles
 
@@ -81,7 +85,7 @@ Ferramenta **Luz** (I): clique numa sala fechada e escolha entre arandelas, lust
 
 ## Código
 
-O jogo está em `index.html`, sem etapa de build. As texturas e molduras de madeira ficam em `madeira/` e foram feitas no Blender com `blender/fazer_madeira.py`. Concreto, tijolo e outros padrões ficam em `acabamentos/` (`blender/fazer_acabamentos.py` e `blender/fazer_conjunto2.py`). As cercas e os portões ficam em `externo/`. Asfalto, calçadas e terra ficam em `rua/` (`blender/fazer_rua.py`). Telhas e blocos vêm de `blender/fazer_telhado.py`. O conjunto americano fica em `americano/` e é calculado em Python puro por `blender/fazer_americano.py`, e as texturas de casa antiga, igreja e móveis (`antigo/`), por `blender/fazer_antigo.py`. As tortas estão em `personagens/`. Portas e janelas ficam em `portas/`, feitas com `blender/fazer_portas.py`. O 3D usa three.js e os sons são gerados na hora pelo navegador.
+O jogo está em `index.html`, sem etapa de build. As texturas e molduras de madeira ficam em `madeira/` e foram feitas no Blender com `blender/fazer_madeira.py`. Concreto, tijolo e outros padrões ficam em `acabamentos/` (`blender/fazer_acabamentos.py` e `blender/fazer_conjunto2.py`). As cercas e os portões ficam em `externo/`. Asfalto, calçadas e terra ficam em `rua/` (`blender/fazer_rua.py`). Telhas e blocos vêm de `blender/fazer_telhado.py`. O conjunto americano fica em `americano/` e é calculado em Python puro por `blender/fazer_americano.py`, e as texturas de casa antiga, igreja e móveis (`antigo/`), por `blender/fazer_antigo.py`. O anjo e a figura dos crucifixos são esculpidos por `blender/esculpir.py`, e o sedã e o furgão, por `blender/esculpir_carros.py`; os pontos ficam no próprio `index.html`. `blender/fazer_lisos.py` dá relevo e variação aos acabamentos que eram lisos. As tortas estão em `personagens/`. Portas e janelas ficam em `portas/`, feitas com `blender/fazer_portas.py`. O 3D usa three.js e os sons são gerados na hora pelo navegador.
 O site é a branch `main`: cada envio atualiza a página em alguns minutos.
 
 A receita para criar um móvel novo está em [blender/FORMULA-DOS-MOVEIS.md](blender/FORMULA-DOS-MOVEIS.md).
