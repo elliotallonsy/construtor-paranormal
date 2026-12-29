@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Construtor de mapas paranormais</title>
-<meta name="claude:search" content="Editor 3D de mapas para mesas de RPG de Ordem Paranormal. A pessoa arrasta numa grade infinita para colocar chão e paredes cinza, apaga, desfaz, gira a câmera e guarda vários mapas. Fundo quase preto com detalhes em vermelho e letra de máquina de escrever. Também: map builder, construtor de cenários, battlemap 3D, tabletop.">
+<meta name="claude:search" content="Editor 3D de mapas para mesas de RPG de Ordem Paranormal. A pessoa arrasta numa grade infinita para colocar chão e paredes cinza, abre vãos de porta e janela, apaga, desfaz, gira a câmera e guarda vários mapas. Fundo quase preto com detalhes em vermelho e letra de máquina de escrever. Também: map builder, construtor de cenários, battlemap 3D, tabletop.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Special+Elite&display=swap">
 <style>
 /* Noite e arquivo de caso: preto quente, osso, vermelho só para ação e perigo */
@@ -64,10 +64,10 @@ footer{position:fixed;inset:auto 0 0;display:grid;justify-items:center;gap:8px;p
 footer>*{pointer-events:auto}
 #hint{margin:0;font-size:14px;color:var(--ink);text-align:center;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000}
 #modes,#tools{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;gap:2px;max-width:100%}
-#tools button{min-width:84px;min-height:58px;flex-direction:column;gap:3px;font-size:14px;font-weight:500}
+#tools button{min-width:80px;min-height:58px;flex-direction:column;gap:3px;font-size:14px;font-weight:500}
 #tools svg{width:24px;height:24px}
 #tools [data-t=erase][aria-pressed=true]{background:var(--red);color:#fff}
-@media(max-width:640px){.wide{display:none}#status{font-size:13px}#name{flex-basis:150px;font-size:17px}#tools button{min-width:0;width:78px}}
+@media(max-width:640px){.wide{display:none}#status{font-size:13px}#name{flex-basis:150px;font-size:17px}#tools{width:100%;max-width:440px}#tools button{min-width:0;flex:1;padding:0 2px;font-size:13px}}
 </style>
 <div id="empty" hidden><h1>Nada aqui. Ainda.</h1><p>Arraste na grade para abrir o primeiro cômodo.</p></div>
 <div id="size" hidden></div>
@@ -80,7 +80,9 @@ footer>*{pointer-events:auto}
     <button data-t="pan" title="Mover (1)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mover</button>
     <button data-t="floor" title="Chão (2)"><svg viewBox="0 0 24 24"><path d="m12 6 10 6-10 6L2 12zM7 9l10 6M17 9 7 15"/></svg>Chão</button>
     <button data-t="wall" title="Parede (3)"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9.700h18M3 14.300h18M9 5v4.700M15 9.700v4.600M9 14.300V19"/></svg>Parede</button>
-    <button data-t="erase" title="Apagar (4)"><svg viewBox="0 0 24 24"><path d="m4 15 9-10 7 6-8 9H8zM9 10l7 6M12 20h9"/></svg>Apagar</button>
+    <button data-t="door" title="Porta (4)"><svg viewBox="0 0 24 24"><path d="M3 21h4V4h10v17h4M14 12.500v.1"/></svg>Porta</button>
+    <button data-t="window" title="Janela (5)"><svg viewBox="0 0 24 24"><path d="M5 4h14v14H5zM12 4v14M5 11h14M3 21h18"/></svg>Janela</button>
+    <button data-t="erase" title="Apagar (6)"><svg viewBox="0 0 24 24"><path d="m4 15 9-10 7 6-8 9H8zM9 10l7 6M12 20h9"/></svg>Apagar</button>
   </div>
 </footer>
 
@@ -109,7 +111,8 @@ dt{font-weight:600}dd{margin:0;color:#cfc6be}
     <dt>Espaço + esquerdo</dt><dd>Arraste para mover. Shift + scroll também serve.</dd>
     <dt>Rodinha</dt><dd>Zoom na direção do cursor.</dd>
     <dt>W A S D, Q E</dt><dd>Andar e girar pelo teclado.</dd>
-    <dt>1 2 3 4</dt><dd>Mover, chão, parede, apagar.</dd>
+    <dt>1 a 6</dt><dd>Mover, chão, parede, porta, janela, apagar.</dd>
+    <dt>Porta e janela</dt><dd>Clique na parede para o tamanho padrão ou arraste para escolher a largura, de 30 em 30 cm. Clique num vão para fechar.</dd>
     <dt>Shift</dt><dd>Com a parede: alterna entre linha e sala fechada.</dd>
     <dt>T, H, G, F</dt><dd>Ver de cima, baixar paredes, mostrar ou ocultar a grade, enquadrar.</dd>
     <dt>M</dt><dd>Ligar ou desligar o som.</dd>
@@ -121,27 +124,36 @@ dt{font-weight:600}dd{margin:0;color:#cfc6be}
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i), C=32, METERS=1.5, WALL_H=1.6, WALL_T=.14, FLOOR_H=.06;
+const $=i=>document.getElementById(i), C=32, METERS=1.5, WALL_H=1.6, WALL_T=.14, SUB=5, FLOOR_H=.06;
 const status=(t,bad)=>{$('status').textContent=t;$('status').title=t;$('status').className=bad?'bad':''};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
   set(k,v){localStorage.setItem(k,JSON.stringify(v))},try(k,v){try{this.set(k,v)}catch{}}};
 
 /* ───────── Mundo: blocos de 32×32 criados só onde há algo, por isso a grade não tem fim.
    Camadas: 0 = chão da célula (x,z); 1 = parede ao longo de X, na aresta norte da célula; 2 = parede ao longo de Z, na aresta oeste.
-   Valor 0 = vazio, 1 = cinza. Materiais novos entram como 2, 3… em MATERIALS. ───────── */
+   Camadas 3 e 4 = vãos das paredes 1 e 2: cada parede tem SUB fatias de 30 cm, guardadas como dígitos de base 3 (0 cheia, 1 porta, 2 janela).
+   Nas camadas 0 a 2, valor 0 = vazio, 1 = cinza. Materiais novos entram como 2, 3… em MATERIALS. ───────── */
 const MATERIALS={1:{name:'Cinza',floor:0x8b8b8d,wall:0xa3a2a4}};
 const world=new Map(), ck=(x,z)=>Math.floor(x/C)+'_'+Math.floor(z/C), mod=(a,b)=>((a%b)+b)%b;
 const idx=(x,z)=>mod(z,C)*C+mod(x,C);
 const cell=(l,x,z)=>world.get(ck(x,z))?.[l][idx(x,z)]||0;
-const redraw=new Set(), unsaved=new Set();
+const LAYERS=[0,1,2,3,4], redraw=new Set(), unsaved=new Set();
+const HOLES={1:{name:'Porta',from:0,to:1.4,width:3},2:{name:'Janela',from:.6,to:1.4,width:4}}; // 2,1 m de altura; peitoril de 0,9 m
+const digit=(v,i)=>Math.floor(v/3**i)%3, setDigit=(v,i,d)=>v+(d-digit(v,i))*3**i;
+const edgeAt=(l,line,e)=>l===1?[e,line]:[line,e]; // parede número e, ao longo de uma linha da grade
+const wallOn=(l,line,g)=>cell(l,...edgeAt(l,line,Math.floor(g/SUB)));
+const holeOn=(l,line,g)=>wallOn(l,line,g)?digit(cell(l+2,...edgeAt(l,line,Math.floor(g/SUB))),mod(g,SUB)):-1; // -1: não há parede
 function put(l,x,z,v){
   const k=ck(x,z); let c=world.get(k);
-  if(!c){if(!v)return;world.set(k,c=[0,1,2].map(()=>new Uint8Array(C*C)))}
+  if(!c){if(!v)return;world.set(k,c=LAYERS.map(()=>new Uint8Array(C*C)))}
   c[l][idx(x,z)]=v; redraw.add(k); unsaved.add(k);
-  if(l)redraw.add(l===1?ck(x+1,z):ck(x,z+1)); // o pilar da outra ponta pode ser do bloco vizinho
+  if(l)redraw.add(l%2?ck(x+1,z):ck(x,z+1)); // o pilar da outra ponta pode ser do bloco vizinho
 }
 const packLayer=a=>a.some(Boolean)?Array.from(a,v=>v.toString(36)).join(''):'';
 const unpackLayer=s=>{const a=new Uint8Array(C*C);if(typeof s==='string')for(let i=0;i<Math.min(s.length,a.length);i++)a[i]=parseInt(s[i],36)||0;return a};
+const packHoles=a=>a.some(Boolean)?Array.from(a,v=>v.toString(16).padStart(2,'0')).join(''):'';
+const unpackHoles=s=>{const a=new Uint8Array(C*C);if(typeof s==='string')for(let i=0;i<a.length&&i*2<s.length;i++)a[i]=(parseInt(s.substr(i*2,2),16)||0)%243;return a};
+const readChunk=b=>[unpackLayer(b.f),unpackLayer(b.h),unpackLayer(b.v),unpackHoles(b.a),unpackHoles(b.b)];
 const isEmpty=()=>{for(const c of world.values())if(c.some(l=>l.some(Boolean)))return false;return true};
 
 /* ───────── Cena ───────── */
@@ -163,7 +175,7 @@ const tile=joint=>{ // concreto com junta escura, para a grade continuar legíve
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}, tileJoint=tile(true), tilePlain=tile(false);
 const unit=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);
 const floorMat=new THREE.MeshStandardMaterial({map:tileJoint,roughness:.95});
-const side=new THREE.MeshStandardMaterial({roughness:.9}), cap=new THREE.MeshStandardMaterial({color:0x5b595c,roughness:.9});
+const side=new THREE.MeshStandardMaterial({roughness:.9,shadowSide:THREE.FrontSide}), cap=new THREE.MeshStandardMaterial({color:0x5b595c,roughness:.9,shadowSide:THREE.FrontSide}); // a face iluminada projeta a sombra; com a de trás, a luz vaza no pé da parede
 const wallMat=[side,side,cap,cap,side,side];
 
 const gridU={off:{value:new THREE.Vector2()},eye:{value:new THREE.Vector2()},far:{value:60}};
@@ -180,17 +192,37 @@ let low=false;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const quat=new THREE.Quaternion(),vp=new THREE.Vector3(),vs=new THREE.Vector3();
 const chunkXZ=k=>k.split('_').map(Number);
+const wallTop=()=>low?.2:WALL_H;
+function solid(d){ // trechos de parede cheia, de baixo para cima, numa fatia com vão d
+  const H=HOLES[d],top=wallTop();
+  if(!H)return [[0,top]];
+  if(low)return H.from?[[0,.08]]:[]; // paredes baixas: porta vira passagem, janela vira um rebaixo
+  return H.from?[[0,H.from],[H.to,top]]:[[H.to,top]];
+}
 function buildChunk(k){
   const old=groups.get(k);
   if(old){root.remove(old);old.children.forEach(m=>m.dispose());groups.delete(k)}
-  const [cx,cz]=chunkXZ(k),X=cx*C,Z=cz*C,fl=[],wl=[];
+  const [cx,cz]=chunkXZ(k),X=cx*C,Z=cz*C,fl=[],wl=[],pick=[];
   for(let z=0;z<C;z++)for(let x=0;x<C;x++){
     const wx=X+x,wz=Z+z,f=cell(0,wx,wz),h=cell(1,wx,wz),v=cell(2,wx,wz);
     if(f)fl.push({at:[0,wx,wz],v:f,p:[x+.5,z+.5],s:[1,FLOOR_H,1]});
-    if(h)wl.push({at:[1,wx,wz],v:h,p:[x+.5,z],s:[1-WALL_T,WALL_H,WALL_T]});
-    if(v)wl.push({at:[2,wx,wz],v,p:[x,z+.5],s:[WALL_T,WALL_H,1-WALL_T]});
-    const e=[[1,wx,wz],[2,wx,wz],[1,wx-1,wz],[2,wx,wz-1]].find(a=>cell(...a));
-    if(e)wl.push({at:e,v:cell(...e),p:[x,z],s:[WALL_T,WALL_H,WALL_T]});
+    for(const l of [1,2]){
+      if(!(l===1?h:v))continue;
+      const at=[l,wx,wz],m=l===1?h:v,o=cell(l+2,wx,wz);
+      pick.push({at,p:l===1?[x+.5,z]:[x,z+.5],s:l===1?[1,wallTop(),WALL_T]:[WALL_T,wallTop(),1]});
+      for(let i=0,j;i<SUB;i=j){ // junta fatias iguais numa peça só
+        const d=digit(o,i);for(j=i+1;j<SUB&&digit(o,j)===d;)j++;
+        const a=Math.max(i/SUB,WALL_T/2),b=Math.min(j/SUB,1-WALL_T/2),c=(a+b)/2;
+        for(const [y,t] of solid(d))wl.push({at,v:m,y,p:l===1?[x+c,z]:[x,z+c],s:l===1?[b-a,t-y,WALL_T]:[WALL_T,t-y,b-a]});
+      }
+    }
+    const L=cell(1,wx-1,wz),U=cell(2,wx,wz-1),pv=h||v||L||U;
+    if(pv){ // pilar da junção; some junto quando um vão passa reto por ele
+      let d=0;
+      if(h&&L&&!v&&!U){const q=holeOn(1,wz,wx*SUB);if(q===holeOn(1,wz,wx*SUB-1))d=q}
+      else if(v&&U&&!h&&!L){const q=holeOn(2,wx,wz*SUB);if(q===holeOn(2,wx,wz*SUB-1))d=q}
+      for(const [y,t] of solid(d))wl.push({v:pv,y,p:[x,z],s:[WALL_T,t-y,WALL_T]});
+    }
   }
   if(!fl.length&&!wl.length)return;
   const g=new THREE.Group();g.userData={cx,cz};
@@ -198,13 +230,17 @@ function buildChunk(k){
     if(!items.length)continue;
     const m=new THREE.InstancedMesh(unit,mat,items.length);
     items.forEach((o,i)=>{
-      m.setMatrixAt(i,M4.makeScale(...o.s).setPosition(o.p[0],0,o.p[1]));
-      const n=mod(Math.sin(o.at[1]*12.9898+o.at[2]*78.233)*43758.5453,1); // leve variação entre placas
+      m.setMatrixAt(i,M4.makeScale(...o.s).setPosition(o.p[0],o.y||0,o.p[1]));
+      const n=o.at?mod(Math.sin(o.at[1]*12.9898+o.at[2]*78.233)*43758.5453,1):0; // leve variação entre placas
       m.setColorAt(i,col.set((MATERIALS[o.v]||MATERIALS[1])[key]).multiplyScalar(key==='floor'?.93+n*.12:1));
     });
-    m.userData={at:items.map(o=>o.at),wall:key==='wall'};m.castShadow=key==='wall';m.receiveShadow=true;
-    if(key==='wall')m.scale.y=low?.12:1;
+    if(key==='floor')m.userData={at:items.map(o=>o.at)};else m.raycast=()=>{};m.castShadow=key==='wall';m.receiveShadow=true;
     m.computeBoundingSphere();g.add(m);
+  }
+  if(pick.length){ // caixas invisíveis e sem vãos: o cursor acerta a parede mesmo dentro de um buraco
+    const m=new THREE.InstancedMesh(unit,side,pick.length);
+    pick.forEach((o,i)=>m.setMatrixAt(i,M4.makeScale(...o.s).setPosition(o.p[0],0,o.p[1])));
+    m.userData={at:pick.map(o=>o.at),wall:true};m.visible=false;m.computeBoundingSphere();g.add(m);
   }
   groups.set(k,g);root.add(g);placeGroup(g);
 }
@@ -229,7 +265,7 @@ function aim(){
   gridU.off.value.set(mod(ox,10),mod(oz,10));gridU.eye.value.set(x,z);gridU.far.value=far;
   const r=Math.min(90,Math.max(26,cam.dist*1.3)),s=sun.shadow.camera;
   sun.target.position.set(x,0,z);sun.position.set(x-r*.7,r*1.7,z+r*.45);
-  Object.assign(s,{left:-r,right:r,top:r,bottom:-r,near:.1,far:r*4});s.updateProjectionMatrix();
+  Object.assign(s,{left:-r,right:r,top:r,bottom:-r,near:.1,far:r*4});s.updateProjectionMatrix();sun.shadow.normalBias=r/1024*1.2;
   $('top').setAttribute('aria-pressed',cam.pitch>1.5);draw();
 }
 function resize(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(w,h,false);camera.aspect=w/Math.max(1,h);aim()}
@@ -308,6 +344,7 @@ function play(kind,n=1){
   const t0=ac.currentTime+.005,j=()=>.94+Math.random()*.12;
   if(kind==='tick'){grit(t0,2600*j(),.05,.025);return}
   if(kind==='erase'){grit(t0,900*j(),.22,.16,'lowpass');grit(t0+.05,1700*j(),.07,.12);thud(t0,70*j(),.16,.12);return}
+  if(kind==='hole'){thud(t0,95*j(),.26,.12);grit(t0,700*j(),.2,.14);grit(t0+.06,1500*j(),.08,.14);return}
   if(kind==='undo'){thud(t0,170*j(),.12,.07);return}
   const hits=Math.min(3,Math.ceil(Math.sqrt(n)/2)),span=hits*.03; // áreas grandes: até três batidas juntas, não centenas
   for(let i=0;i<hits;i++){const t=t0+span*i/hits,v=i?.45:1;
@@ -320,20 +357,20 @@ addEventListener('pointerdown',wakeAudio,true);addEventListener('keydown',wakeAu
 /* ───────── Ferramentas ───────── */
 let tool='floor',mode='line',shift=false,stroke=null,ready=false,hover=null;
 const HINT={pan:'Arraste para mover pelo mapa.',floor:'Clique para um quadrado, arraste para uma área.',
-  wall:'Arraste sobre as linhas da grade. Shift alterna linha e sala.',erase:'Clique numa parede ou chão. Arraste do vazio para limpar a área toda.'};
+  wall:'Arraste sobre as linhas da grade. Shift alterna linha e sala.',door:'Clique numa parede ou arraste para escolher a largura. Clique no vão para fechar.',window:'Clique numa parede ou arraste para escolher a largura. Clique no vão para fechar.',erase:'Clique numa parede ou chão. Arraste do vazio para limpar a área toda.'};
 const isRoom=()=>(mode==='room')!==shift;
 const ghosts=Array.from({length:4},()=>{const m=new THREE.Mesh(unit,new THREE.MeshBasicMaterial({transparent:true,opacity:.55,depthWrite:false,depthTest:false,fog:false}));m.visible=false;m.renderOrder=5;scene.add(m);return m});
 const nearestEdge=p=>{const fx=Math.abs(p.x-Math.round(p.x)),fz=Math.abs(p.z-Math.round(p.z));
   return fz<fx?[1,Math.floor(p.x),Math.round(p.z)]:[2,Math.round(p.x),Math.floor(p.z)]};
-const wallTop=()=>low?WALL_H*.12:WALL_H;
 const LIMIT=100, lim=(v,s)=>Math.min(s+LIMIT-1,Math.max(s-LIMIT+1,v));
 
 function pickSolid(px,py){
   castFrom(px,py);const h=ray.intersectObjects(root.children,true)[0];
-  return h&&{at:h.object.userData.at[h.instanceId],wall:h.object.userData.wall,y:Math.max(0,h.point.y)};
+  return h&&{at:h.object.userData.at[h.instanceId],wall:h.object.userData.wall,y:Math.max(0,h.point.y),x:h.point.x+origin.x,z:h.point.z+origin.z};
 }
 /* Dado o início e o ponto atual, devolve o que muda e as caixas da prévia. */
 function plan(s,p){
+  if(s.hole)return planHole(s,p);
   const cells=[],boxes=[];let label='',a=s.p,on=s.tool!=='erase';
   const edgeRun=(l,x,z,n)=>{for(let i=0;i<n;i++)cells.push(l===1?[1,x+i,z]:[2,x,z+i]);
     const t=on?WALL_T:WALL_T+.06;boxes.push(l===1?[x+n/2,z,n+t,wallTop()+.02,t]:[x,z+n/2,t,wallTop()+.02,n+t])};
@@ -342,13 +379,16 @@ function plan(s,p){
     if(s.wall){ // apagar parede: segue o mesmo alinhamento de onde começou
       const [l,x,z]=s.wall,i=l===1?lim(Math.floor(p.x),x):lim(Math.floor(p.z),z),o=l===1?x:z,lo=Math.min(i,o),n=Math.abs(i-o)+1;
       l===1?edgeRun(1,lo,z,n):edgeRun(2,x,lo,n);label=n>1?`${n} quadrados (${m(n)})`:'';
-    }else{
-      const x0=Math.round(a.x),z0=Math.round(a.z),x1=lim(Math.round(p.x),x0),z1=lim(Math.round(p.z),z0),
-        w=Math.abs(x1-x0),d=Math.abs(z1-z0),x=Math.min(x0,x1),z=Math.min(z0,z1);
-      if(!w&&!d){const [l,ex,ez]=nearestEdge(a);edgeRun(l,ex,ez,1)}
-      else if(isRoom()&&w&&d){edgeRun(1,x,z,w);edgeRun(1,x,z+d,w);edgeRun(2,x,z,d);edgeRun(2,x+w,z,d);label=`${w} × ${d} quadrados (${m(w)} × ${m(d)})`}
-      else if(w>=d){edgeRun(1,x,z0,w);label=`${w} quadrado${w>1?'s':''} (${m(w)})`}
-      else{edgeRun(2,x0,z,d);label=`${d} quadrado${d>1?'s':''} (${m(d)})`}
+    }else if(isRoom()){ // sala: contorna os quadrados por onde o cursor passou, igual ao chão
+      const x0=Math.floor(a.x),z0=Math.floor(a.z),x1=lim(Math.floor(p.x),x0),z1=lim(Math.floor(p.z),z0),
+        w=Math.abs(x1-x0)+1,d=Math.abs(z1-z0)+1,x=Math.min(x0,x1),z=Math.min(z0,z1);
+      edgeRun(1,x,z,w);edgeRun(1,x,z+d,w);edgeRun(2,x,z,d);edgeRun(2,x+w,z,d);label=`${w} × ${d} quadrados (${m(w)} × ${m(d)})`;
+    }else{ // linha: a parede destacada no clique é sempre a primeira
+      let [l,x,z]=nearestEdge(a);const dx=Math.abs(p.x-a.x),dz=Math.abs(p.z-a.z);
+      if(Math.max(dx,dz)>.6&&(dx>dz)!==(l===1)){ // arrastou de atravessado: vira para a direção do arrasto
+        l=3-l;x=l===1?Math.floor(a.x):Math.round(a.x);z=l===1?Math.round(a.z):Math.floor(a.z)}
+      const o=l===1?x:z,i=lim(Math.floor(l===1?p.x:p.z),o),lo=Math.min(i,o),n=Math.abs(i-o)+1;
+      l===1?edgeRun(1,lo,z,n):edgeRun(2,x,lo,n);label=`${n} quadrado${n>1?'s':''} (${m(n)})`;
     }
   }else{
     const x0=Math.floor(a.x),z0=Math.floor(a.z),x1=lim(Math.floor(p.x),x0),z1=lim(Math.floor(p.z),z0),
@@ -357,12 +397,54 @@ function plan(s,p){
     if(s.wipe){for(let j=0;j<=d;j++)for(let i=0;i<w;i++)cells.push([1,x+i,z+j]);for(let j=0;j<d;j++)for(let i=0;i<=w;i++)cells.push([2,x+i,z+j])}
     boxes.push([x+w/2,z+d/2,w,FLOOR_H+.02,d]);if(w*d>1)label=`${w} × ${d} quadrados (${m(w)} × ${m(d)})`;
   }
-  return {cells,boxes,label,on};
+  if(!on)for(const [l,x,z] of [...cells])if(l)cells.push([l+2,x,z]); // parede apagada leva os vãos junto
+  return {cells:cells.map(c=>[...c,on?1:0]),boxes,label,on,kind:!on?'erase':s.tool};
+}
+/* Porta e janela: fatias de 30 cm ao longo da parede, com altura fixa. */
+function planHole(s,p){
+  const {l,line,g0,type,close}=s,at=l===1?p.x:p.z;
+  const g1=Math.min(g0+LIMIT*SUB,Math.max(g0-LIMIT*SUB,Math.floor(at*SUB)));if(g1!==g0)s.moved=true;
+  let a=Math.min(g0,g1),b=Math.max(g0,g1);
+  if(!s.moved){
+    if(close){const d=holeOn(l,line,g0);while(b-a<LIMIT*SUB&&holeOn(l,line,a-1)===d)a--;while(b-a<LIMIT*SUB&&holeOn(l,line,b+1)===d)b++}
+    else{ // tamanho padrão, centrado no cursor e empurrado para caber na parede
+      const w=HOLES[type].width;a=Math.round(at*SUB-w/2);b=a+w-1;
+      for(let i=0;i<w&&!wallOn(l,line,a);i++){a++;b++}
+      for(let i=0;i<w&&!wallOn(l,line,b);i++){a--;b--}
+    }
+  }
+  while(a<g0&&!wallOn(l,line,a))a++;while(b>g0&&!wallOn(l,line,b))b--;
+  const edges=new Map();
+  for(let g=a;g<=b;g++){if(!wallOn(l,line,g))continue;const e=Math.floor(g/SUB),q=edgeAt(l,line,e);
+    edges.set(e,setDigit(edges.get(e)??cell(l+2,...q),mod(g,SUB),close?0:type))}
+  const H=HOLES[close?Math.max(1,holeOn(l,line,g0)):type],w=(b-a+1)/SUB,c=a/SUB+w/2,t=WALL_T+.05,y=low?0:H.from,h=low?wallTop()+.02:H.to-H.from;
+  return {cells:[...edges].map(([e,v])=>[l+2,...edgeAt(l,line,e),v]),boxes:[l===1?[c,line,w,h,t,y]:[line,c,t,h,w,y]],
+    label:(close?'Fechar vão de ':H.name+' de ')+(w*METERS).toLocaleString('pt-BR',{maximumFractionDigits:1})+' m',on:!close,kind:close?'wall':'hole',ruler:[l,line,Math.floor(at*SUB)]};
+}
+function beginHole(h,type){ // type 0: só fecha (borracha)
+  const [l,x,z]=h.at,e=l===1?x:z,g0=Math.min(e*SUB+SUB-1,Math.max(e*SUB,Math.floor((l===1?h.x:h.z)*SUB))),line=l===1?z:x,now=holeOn(l,line,g0);
+  return {tool,hole:true,l,line,g0,type,close:!type||now===type,plane:l===1?h.z:h.x,p:{x:h.x,z:h.z}};
+}
+function alongWall(px,py,s){ // onde o cursor cruza a face da parede em que o clique começou
+  const r=castFrom(px,py).clone(),k=s.l===1?'z':'x',o=s.l===1?'x':'z',t=(s.plane-origin[k]-r.origin[k])/r.direction[k];
+  return t>0&&t<1e3?{[o]:r.origin[o]+r.direction[o]*t+origin[o],[k]:s.plane}:null;
+}
+const ruler=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(26*6),3)),
+  new THREE.LineBasicMaterial({color:0xf4e9d6,transparent:true,opacity:.35,depthTest:false,fog:false}));
+ruler.frustumCulled=false;ruler.visible=false;ruler.renderOrder=6;scene.add(ruler);
+function drawRuler(q){ // a grade fina de 30 cm aparece só na parede sob o cursor
+  ruler.visible=!!q;if(!q)return;
+  const [l,line,g]=q,a=ruler.geometry.attributes.position;let n=0;
+  const off=(l===1?camera.position.z-(line-origin.z):camera.position.x-(line-origin.x))>0?WALL_T/2:-WALL_T/2;
+  for(let i=g-12;i<=g+13;i++){if(!wallOn(l,line,i)&&!wallOn(l,line,i-1))continue;
+    for(const y of [0,wallTop()])l===1?a.setXYZ(n++,i/SUB-origin.x,y,line-origin.z+off):a.setXYZ(n++,line-origin.x+off,y,i/SUB-origin.z)}
+  ruler.geometry.setDrawRange(0,n);a.needsUpdate=true;
 }
 function beginAt(px,py,t){
+  if(t==='door'||t==='window'){const h=pickSolid(px,py);return h?.wall?beginHole(h,t==='door'?1:2):null}
   if(t==='erase'){
     const h=pickSolid(px,py);
-    if(h?.wall){const p=ground(px,py,h.y);return p&&{tool:t,wall:h.at,y:h.y,p}}
+    if(h?.wall){const o=beginHole(h,0);if(holeOn(o.l,o.line,o.g0)>0)return o;const p=ground(px,py,h.y);return p&&{tool:t,wall:h.at,y:h.y,p}}
     const p=ground(px,py);return p&&{tool:t,p,wipe:!h};
   }
   const p=ground(px,py);return p&&{tool:t,p};
@@ -372,49 +454,51 @@ function glide(dt){ // a prévia desliza até o próximo encaixe em vez de pular
   const k=calm.matches?1:1-Math.exp(-dt*28);
   for(const g of ghosts){const w=g.userData.want;if(!g.visible||!w)continue;
     const wx=w[0]-origin.x,wz=w[1]-origin.z,d=Math.abs(g.position.x-wx)+Math.abs(g.position.z-wz)+Math.abs(g.scale.x-w[2])+Math.abs(g.scale.z-w[4]);
-    if(d<.004||d>30){g.position.set(wx,0,wz);g.scale.set(w[2],w[3],w[4]);if(d>.0001)draw();continue}
+    if(d<.004||d>30){g.position.set(wx,w[5]||0,wz);g.scale.set(w[2],w[3],w[4]);if(d>.0001)draw();continue}
     g.position.x+=(wx-g.position.x)*k;g.position.z+=(wz-g.position.z)*k;g.scale.x+=(w[2]-g.scale.x)*k;g.scale.z+=(w[4]-g.scale.z)*k;g.scale.y=w[3];draw()}
 }
 function show(px,py){
   preview=null;
   if(ready&&tool!=='pan'&&px!=null&&!gesture){
-    const s=stroke||beginAt(px,py,tool),p=s&&(stroke?ground(px,py,s.y||0)||s.last||s.p:s.p);
+    const s=stroke||beginAt(px,py,tool),p=s&&(stroke?(s.hole?alongWall(px,py,s):ground(px,py,s.y||0))||s.last||s.p:s.p);
     if(s){s.last=p;preview=plan(s,p);
       if(tool==='erase'&&!stroke&&s.wipe)preview.boxes.length=0}
   }
+  drawRuler(preview?.ruler);
   ghosts.forEach((g,i)=>{const b=preview?.boxes[i],was=g.visible;g.visible=!!b;g.userData.want=b;
-    if(b){if(!was){g.position.set(b[0]-origin.x,0,b[1]-origin.z);g.scale.set(b[2],b[3],b[4])}g.material.color.set(preview.on?0xf4e9d6:0xe0283a)}});
-  const l=$('size'),t=stroke&&preview?.label;l.hidden=!t;
+    if(b){g.position.y=b[5]||0;if(!was){g.position.set(b[0]-origin.x,b[5]||0,b[1]-origin.z);g.scale.set(b[2],b[3],b[4])}g.material.color.set(preview.on?0xf4e9d6:0xe0283a)}});
+  const l=$('size'),t=(stroke||preview?.ruler)&&preview?.label;l.hidden=!t;
   if(stroke&&t&&t!==lastSize)play('tick');lastSize=t||'';
   if(t){l.textContent=t;l.className=preview.on?'':'del';
     l.style.transform=`translate(${Math.min(px+16,innerWidth-l.offsetWidth-8)}px,${Math.max(64,py-38)}px)`}
   canvas.style.cursor=tool==='pan'?(gesture?'grabbing':'grab'):'crosshair';draw();
 }
 const undo=[],redo=[];
-function settle(ch,i,placing){ // aplica as mudanças, com som e algumas lascas
-  const rate=calm.matches?0:Math.min(1,40/ch.length);let added=0,wall=0;
-  for(const c of ch){
-    put(c[0],c[1],c[2],c[i]);
-    if(c[i]){added++;if(c[0])wall++;if(placing&&Math.random()<rate)spray(c,c[0]?4:3,.8)}
-    else if(Math.random()<rate)spray(c,c[0]?7:4,1.2);
+function settle(ch,i,kind){ // aplica as mudanças, com som e algumas lascas
+  const rate=calm.matches?0:Math.min(1,40/ch.length);
+  for(const c of ch)put(c[0],c[1],c[2],c[i]);
+  for(const [l,x,z,b,a] of ch){
+    if(Math.random()>=rate||(l>2&&!cell(l-2,x,z)))continue;
+    const gone=l>2?kind==='hole':!(i===4?a:b);
+    if(gone||kind!=='undo')spray([l>2?l-2:l,x,z],gone?(l?7:4):(l?4:3),gone?1.2:.8);
   }
-  play(!placing?'undo':!added?'erase':wall?'wall':'floor',added);
+  play(kind,ch.length);
 }
 function commit(){
   if(preview){
-    const v=preview.on?1:0,ch=preview.cells.map(c=>[...c,cell(...c),v]).filter(c=>c[3]!==c[4]);
-    if(ch.length){undo.push(ch);if(undo.length>300)undo.shift();redo.length=0;settle(ch,4,true);changed()}
+    const ch=preview.cells.map(([l,x,z,v])=>[l,x,z,cell(l,x,z),v]).filter(c=>c[3]!==c[4]);
+    if(ch.length){undo.push(ch);if(undo.length>300)undo.shift();redo.length=0;settle(ch,4,preview.kind);changed()}
   }
   stroke=null;
 }
-function step(from,to,i){const ch=from.pop();if(!ch||stroke)return ch&&from.push(ch);to.push(ch);settle(ch,i,false);changed();show(hover?.x,hover?.y)}
+function step(from,to,i){const ch=from.pop();if(!ch||stroke)return ch&&from.push(ch);to.push(ch);settle(ch,i,'undo');changed();show(hover?.x,hover?.y)}
 const doUndo=()=>step(undo,redo,3),doRedo=()=>step(redo,undo,4);
 function changed(){refresh();saveSoon()}
 function refresh(){redraw.forEach(buildChunk);redraw.clear();$('empty').hidden=!ready||!isEmpty();$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;draw()}
 function setTool(t){tool=t;stroke=null;$('modes').hidden=t!=='wall';$('hint').textContent=HINT[t];
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));show(hover?.x,hover?.y)}
 function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
-function setLow(v){low=v;$('low').setAttribute('aria-pressed',v);root.traverse(o=>{if(o.userData.wall)o.scale.y=v?.12:1});draw()}
+function setLow(v){low=v;$('low').setAttribute('aria-pressed',v);groups.forEach((g,k)=>redraw.add(k));refresh()}
 let lastPitch=.85;
 function setGrid(v){grid.visible=v;floorMat.map=v?tileJoint:tilePlain;$('gridb').setAttribute('aria-pressed',v);ls.try('opm:grid',v);draw()}
 function topView(){if(cam.pitch>1.5)cam.pitch=lastPitch;else{lastPitch=Math.max(.3,cam.pitch);cam.pitch=1.569;cam.y=0}aim()}
@@ -471,7 +555,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){if(document.activeElement?.tagName!=='BUTTON'){space=true;e.preventDefault()}return}
   if(e.key==='Shift'){shift=true;show(hover?.x,hover?.y);return}
   if(e.repeat)return;
-  if('1234'.includes(k))setTool(['pan','floor','wall','erase'][k-1]);
+  if('123456'.includes(k))setTool(['pan','floor','wall','door','window','erase'][k-1]);
   else if(k==='t')topView();else if(k==='h')setLow(!low);else if(k==='g')setGrid(!grid.visible);else if(k==='m')setSound(!sound);else if(k==='f')fit();
   else if(k==='escape'){stroke=null;show()}
 });
@@ -490,7 +574,7 @@ function loop(t){
 }
 
 /* ───────── Guardar: banco da página; sem ele, este navegador ───────── */
-const chunkBody=(k,c)=>({k,f:packLayer(c[0]),h:packLayer(c[1]),v:packLayer(c[2])});
+const chunkBody=(k,c)=>({k,f:packLayer(c[0]),h:packLayer(c[1]),v:packLayer(c[2]),a:packHoles(c[3]),b:packHoles(c[4])});
 const localStore={
   local:true,
   async list(){return ls.get('opm:maps')||[]},
@@ -541,7 +625,7 @@ async function openMap(m){
   const chunks=await store.load(m.id);
   [...groups.keys()].forEach(k=>redraw.add(k));world.clear();undo.length=redo.length=0;
   for(const c of chunks)if(/^-?\d+_-?\d+$/.test(c.k)){
-    world.set(c.k,[unpackLayer(c.f),unpackLayer(c.h),unpackLayer(c.v)]);
+    world.set(c.k,readChunk(c));
     const [x,z]=chunkXZ(c.k);redraw.add(c.k).add((x+1)+'_'+z).add(x+'_'+(z+1));
   }
   unsaved.clear();map=m;ls.try('opm:last',m.id);$('name').value=m.name;$('name').disabled=false;ready=true;refresh();
@@ -584,7 +668,7 @@ async function importMap(file){
   if(!await flush())return fmsg('O mapa aberto ainda não foi salvo. Tente de novo.');
   fmsg('Abrindo…');
   const m={id:mapId(),name:String(j.nome||'Mapa importado').slice(0,60),created:Date.now()};
-  for(const b of ok)await store.putChunk(m.id,b.k,chunkBody(b.k,[unpackLayer(b.f),unpackLayer(b.h),unpackLayer(b.v)]));
+  for(const b of ok)await store.putChunk(m.id,b.k,chunkBody(b.k,readChunk(b)));
   await store.putMap(m);maps.push(m);await openMap(m);fit();fmsg('');$('dmaps').close();
 }
 const guard=f=>f().catch(e=>{console.error(e);status('Não deu certo. Tente de novo.',true)});
