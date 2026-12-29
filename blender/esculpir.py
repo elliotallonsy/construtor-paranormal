@@ -110,12 +110,13 @@ def pele_da_asa(pasta,pedra):
     Image.fromarray((c*255).astype('u1')).save(pasta+'/asa-cor.jpg',quality=88);Image.fromarray(((n*.5+.5)*255).astype('u1')).save(pasta+'/asa-normal.jpg',quality=88)
 def grava(nome,b,d,n,out,dobra=None,extra=None,meio=False,ao=.16,agg=7):
     """Marching cubes, simplificação, sombra de cavidade e texto. meio=True: só a metade z>0, sem a tampa do corte (o jogo espelha)."""
-    v,t,_,_=measure.marching_cubes(np.maximum(d,-b.Z) if meio else d,0,spacing=(b.h,)*3);v=(v+b.lo).astype('f4')
-    if meio:v[np.abs(v[:,2])<b.h*.55,2]=0;t=t[~(v[t][:,:,2]==0).all(1)]
+    k0=int(np.argmin(np.abs(b.Z[0,0,:]))) if meio else 0;z0=float(b.Z[0,0,k0]);assert not meio or abs(z0)<1e-3,'a grade precisa ter um plano em z=0'
+    v,t,_,_=measure.marching_cubes(d[:,:,k0:],0,spacing=(b.h,)*3);v=(v+b.lo+np.array([0,0,k0*b.h])).astype('f4') # a metade abre bem no plano do meio, sem degrau
+    if meio:v[np.abs(v[:,2])<1e-3,2]=0
     V,T=v,t.astype('i4')
     for i in range(12): # o simplificador às vezes para no meio do caminho
         if len(T)>n*1.04:V,T=fs.simplify(V.astype('f4'),T.astype('i4'),1-n/len(T),agg=agg+i/4)
-    if meio:V=V.copy();V[V[:,2]<b.h*.8,2]=0;T=T[~(V[T][:,:,2]==0).all(1)]
+    if meio:V=V.copy();V[V[:,2]<b.h*.12,2]=0;T=T[~(V[T][:,:,2]==0).all(1)]
     R=np.random.default_rng(1).normal(size=(80,3));R/=np.linalg.norm(R,axis=1,keepdims=True);fn=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]);vn=np.zeros_like(V)
     for k in range(3):np.add.at(vn,T[:,k],fn)
     vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9;hit=np.zeros(len(V));tot=hit.copy();reach=float(np.ptp(V[:,1]))*ao
