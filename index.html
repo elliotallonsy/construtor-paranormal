@@ -346,7 +346,7 @@ const LU={lmA:{value:null},lmB:{value:null},lmC:{value:null},lmO:{value:new THRE
 const LM_WIN=96, LM_PARS=`uniform sampler2D lmA,lmB,lmC;uniform vec2 lmO,lmG,lmIn;uniform float lmN,lmT,lmK;uniform vec4 lmW;
   vec2 lmAt(vec3 p,float lev){return (vec2(mod(lev,2.),floor(lev*.5))+clamp((p.xz+lmO)/${LM_WIN}.,.001,.999))/lmG;}
   float lmLev(float y){return floor((y+.09)/1.7);}
-  float lmInside(vec3 p){float l=lmLev(p.y);vec2 q=abs((p.xz+lmO)/${LM_WIN}.-.5);if(l<0.||l>=lmN||max(q.x,q.y)>.499||p.y-l*1.7>1.597)return 0.;return texture2D(lmC,lmAt(p,l)).r;}`;
+  float lmInside(vec3 p){float l=lmLev(p.y);vec2 q=abs((p.xz+lmO)/${LM_WIN}.-.5);if(l<0.||l>=lmN||max(q.x,q.y)>.499||p.y-l*1.7>1.66)return 0.;if(p.y-l*1.7>1.597){vec2 e=abs(fract(p.xz-.5)-.5);if(min(e.x,e.y)<.09)return 0.;}return texture2D(lmC,lmAt(p,l)).r;}`;
 THREE.ShaderChunk.lights_pars_begin=LM_PARS+'\n'+THREE.ShaderChunk.lights_pars_begin;
 THREE.ShaderChunk.lights_physical_fragment=`mat3 oI=transpose(mat3(viewMatrix));vec3 oP=cameraPosition-oI*vViewPosition,oN=oI*normal,oQ=oP+vec3(oN.x,0.,oN.z)*.15;float oIn=lmN>0.?lmInside(oQ):0.;
   {float open_=1.-oIn,up=smoothstep(.35,.8,oN.y);if(lmW.x>0.){float k=lmW.x*open_*(.45+.55*up);diffuseColor.rgb*=1.-.42*k;roughnessFactor=mix(roughnessFactor,.22,k*.8);}
