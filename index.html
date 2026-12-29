@@ -1389,7 +1389,7 @@ function buildLight(){ // refaz tudo: salas, luminárias, leques
 let gaps=[];
 function findGaps(){gaps=[];const N=LM_WIN;for(const z of zones)if(z?.inside)atLevel(z.lv,()=>{for(const q of z.cells){const x=q%N+win.x,y=(q/N|0)+win.z;
     for(const [l,a,b,nx,nz] of [[1,x,y,0,1],[1,x,y+1,0,-1],[2,x,y,1,0],[2,x+1,y,-1,0]]){if(!cell(l+2,a,b)||!W(l,a,b))continue;const o2=l===1?zoneAt(x,nz>0?y-1:y+1,z.lv):zoneAt(nx>0?x-1:x+1,y,z.lv);if(o2?.inside)continue;
-      const line=l===1?b:a,e=l===1?a:b;for(let g=e*SUB;g<e*SUB+SUB;g++){const h=holeOn(l,line,g);if(h<1||blocks(l,line,g))continue;let k=g;while(k<e*SUB+SUB-1&&holeOn(l,line,k+1)===h)k++;gaps.push({l,line,a:g/SUB,b:(k+1)/SUB,nx,nz,lv:z.lv,zone:z,h});g=k}}}})}
+      const line=l===1?b:a,e=l===1?a:b;for(let g=e*SUB;g<e*SUB+SUB;g++){const h=holeOn(l,line,g);if(h<1||blocks(l,line,g))continue;let k=g;while(k<e*SUB+SUB-1&&holeOn(l,line,k+1)===h)k++;gaps.push({l,line,a:g/SUB,b:(k+1)/SUB,nx,nz,lv:z.lv,zone:z,h,gar:!!(cell(...fitCell(l,line,runOf(l,line,g)[0]))&1024)});g=k}}}})}
 function skyRows(rows){findGaps();for(const g of gaps){const c=(g.a+g.b)/2,w=g.b-g.a,x=g.l===1?c:g.line+g.nx*.12,z=g.l===1?g.line+g.nz*.12:c;atLevel(g.lv,()=>{const fan=[],R=5.5;for(let i=0;i<=60;i++){const a=(i/60-.5)*3.1,s=Math.sin(a),k=Math.cos(a),dx=g.nx?g.nx*k:s,dz=g.nz?g.nz*k:s,r=reach(x,z,dx,dz,R);fan.push(x+dx*r,z+dz*r)}
     const data=new Float32Array(ROW*4),I=w*(g.h===1?1.35:1)*SOFT;data.set([x,g.h===1?.75:.95,z,R,I,I,I,1,g.lv,0,0,0]);rows.push({x,z,fan,data,open:true})})}}
 const shafts=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color()},t:{value:0}},vertexShader:`attribute vec2 k;varying vec2 q;varying vec3 w;void main(){q=k;w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -1398,7 +1398,7 @@ const shafts=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial(
 function buildSun(){ // manchas de sol (ou de lua) no chão e os feixes no ar
   sunDirty=false;const rows=[],P=[],K=[];shafts.visible=false;
   if(playing&&amb.sun[1]>.02){const [sx,sy,sz]=amb.sun[2],m=Math.hypot(sx,sy,sz),d=[sx/m,sy/m,sz/m];
-    if(d[1]>.04)for(const g of gaps){if(g.nx*d[0]+g.nz*d[2]>-.05)continue;const y0=HOLES[g.h].from,y1=HOLES[g.h].to,e0=g.a+.05,e1=g.b-.05;
+    if(d[1]>.04)for(const g of gaps){if(g.gar||g.nx*d[0]+g.nz*d[2]>-.05)continue;const y0=HOLES[g.h].from,y1=HOLES[g.h].to,e0=g.a+.05,e1=g.b-.05;
       for(let s=0;s<SOFT;s++){const j=(s-2)*.018,dx=-(d[0]+j)/d[1],dz=-(d[2]-j)/d[1],P2=(e,y)=>[(g.l===1?e:g.line+g.nx*.07)+dx*y,(g.l===1?g.line+g.nz*.07:e)+dz*y],q=[P2(e0,y0),P2(e1,y0),P2(e1,y1),P2(e0,y1)],data=new Float32Array(ROW*4);
         data.set([d[0],d[1],d[2],1,1,1,1,2,g.lv,0,g.zone.id,0]);rows.push({x:q[0][0],z:q[0][1],fan:q.slice(1).flat(),data,open:true})}
       if(g.h===1)continue;
