@@ -18,7 +18,8 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 - Quadros na parede e porta-retratos, com uma tela para escolher a imagem (por enquanto, tortas)
 - Externo: terra, seis cercas e três muros, todos com portão. Dois portões seguidos viram um portão duplo
 - Telhados: shingle, metal, varanda com colunas automáticas, reto e de barro. Um clique cobre a casa inteira
-- Móveis e objetos (cerca de 75, girados e em várias cores): sala, quarto, escritório, cozinha, banheiro, igreja, paranormal e depósito. Itens pequenos pousam em cima dos móveis
+- Mais de 150 móveis e objetos, girados e em várias cores: sala, quarto, escritório, cozinha, banheiro, igreja, paranormal, depósito, rua e cemitério, com decorações de mesa e de altar
+- Objetos e personagens sobem nos móveis ao arrastar, e o móvel carrega junto o que está em cima dele
 - Na rua e na natureza: poste com fiação automática, placas, hidrante, caixa de correio, lata de lixo, sedã antigo, letreiro de motel, bomba de gasolina, pinheiro, árvores, arbusto, lápide e cruz
 - Céu: dia, nublado, fim de tarde, noite, neblina e tabuleiro (fundo preto). O desgaste das superfícies é ajustável
 - Dois mapas de exemplo em **Mapas**: um casarão (salão, escritório, capela, dormitório, cozinha, banheiro, garagem) e uma parada de estrada
@@ -69,3 +70,5 @@ Ferramenta **Luz** (I): clique numa sala fechada e escolha entre arandelas, lust
 
 O jogo está em `index.html`, sem etapa de build. As texturas e molduras de madeira ficam em `madeira/` e foram feitas no Blender com `blender/fazer_madeira.py`. Concreto, tijolo e outros padrões ficam em `acabamentos/` (`blender/fazer_acabamentos.py` e `blender/fazer_conjunto2.py`). As cercas e os portões ficam em `externo/`. Asfalto, calçadas e terra ficam em `rua/` (`blender/fazer_rua.py`). Telhas e blocos vêm de `blender/fazer_telhado.py`. O conjunto americano fica em `americano/` e é calculado em Python puro por `blender/fazer_americano.py`, e as texturas de casa antiga, igreja e móveis (`antigo/`), por `blender/fazer_antigo.py`. As tortas estão em `personagens/`. Portas e janelas ficam em `portas/`, feitas com `blender/fazer_portas.py`. O 3D usa three.js e os sons são gerados na hora pelo navegador.
 O site é a branch `main`: cada envio atualiza a página em alguns minutos.
+
+A receita para criar um móvel novo está em [blender/FORMULA-DOS-MOVEIS.md](blender/FORMULA-DOS-MOVEIS.md).
