@@ -90,6 +90,8 @@ def couro():
     c=noise(220,220,131,2); f=np.abs(noise(9,9,132,5)-.5); t=.95+.10*(noise(7,7,133)-.5)+.10*(c-.5)-.12*np.exp(-f*50); save('couro',t,.0006*c-.0012*np.exp(-f*60),1.2,1.2,.40+.2*(noise(30,30,134)-.5),.5,None,False)
 def tecido():
     n=128; x,y=(U*n)%1,(V*n)%1; k=(np.floor(U*n)+np.floor(V*n))%2; w=np.where(k==0,np.sin(x*pi),np.sin(y*pi)); t=.80+.26*w+.12*(rnd(np.floor(U*n),np.floor(V*n))-.5)+.12*(noise(5,5,141)-.5); save('tecido',t,.0010*w+.004*noise(4,5,142),1.5,1.5,.95,.4,None,False)
+def pedra_lisa(): # pedra talhada numa peça só, sem junta: veio leve e poro fino
+    w=noise(4,4,151,6); v=np.exp(-np.abs(np.sin((w*5+U*1.5+V)*pi))*26); t=.95+.12*(noise(5,5,152)-.5)+.12*(noise(200,200,153,2)-.5)-.13*v; save('pedra-lisa',t,.0009*noise(120,120,154,3)-.0004*v,2,2,.62+.2*(noise(16,16,155)-.5),.6,None,False)
 # tapetes: desenho com quatro espelhos, borda tripla, medalhão e flores; cor já vem pronta
 def tapete(name,cs,seed,ratio=1.5,medal=True):
     S=3; H=1024*S//2; W=int(H/ratio); im=Image.new('RGB',(W,H),cs[0]); d=ImageDraw.Draw(im); rg=np.random.default_rng(seed)
@@ -144,7 +146,7 @@ def livros(): # lombadas em quatro prateleiras
             if w>26: d.rectangle((x+6,y1-h*.72,x+w-7,y1-h*.50),fill=tuple(int(v*.55) for v in c)); [d.line((x+9,y1-h*t,x+w-10,y1-h*t),fill=g,width=2) for t in (.67,.61,.55)]
             x+=w+1
     im.save(OUT+'livros.jpg',quality=86)
-for f in (ardosia,laje,marmore,ladrilho,cortada,carvalho,meia,movel_madeira,capitone,couro,tecido): f()
+for f in (ardosia,laje,marmore,ladrilho,cortada,carvalho,meia,movel_madeira,capitone,couro,tecido,pedra_lisa): f()
 tapete('tapete-vermelho',[(74,20,22),(168,126,72),(30,26,34),(186,152,100),(112,40,34),(36,34,52)],4)
 tapete('tapete-claro',[(178,160,126),(92,40,36),(52,58,72),(120,96,64),(206,190,156),(140,118,86)],9)
 corredor(); livros(); json.dump(avg,open('/tmp/avg2.json','w')); print(json.dumps(avg,separators=(',',':')))

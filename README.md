@@ -13,9 +13,12 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 - Paredes: pintada, concreto, tijolo, bloco cerâmico, bloco de concreto e madeira clássica ou moderna, com um material de cada lado se quiser
 - Rua: asfalto novo, gasto, trincado, remendado e com faixas pintadas; seis tipos de calçada, com meio-fio automático
 - Pincel de terra: pinta livre, sem seguir a grade, com terra batida, pedras ou lama; traço cheio, falhado ou rastro de carro; tamanho de 0,4 a 8 m
-- Externo: grama, seis cercas e três muros, todos com portão. Dois portões seguidos viram um portão duplo
+- Grama no mundo todo, com cor, altura e intensidade configuráveis, e um pincel para mudar só um trecho
+- Pincel de árvores: tipos, densidade, espaço, altura e variação
+- Quadros na parede e porta-retratos, com uma tela para escolher a imagem (por enquanto, tortas)
+- Externo: terra, seis cercas e três muros, todos com portão. Dois portões seguidos viram um portão duplo
 - Telhados: shingle, metal, varanda com colunas automáticas, reto e de barro. Um clique cobre a casa inteira
-- Móveis e objetos (cerca de 60, girados e em várias cores): sala, quarto, escritório, cozinha, banheiro, igreja, paranormal e depósito. Itens pequenos pousam em cima dos móveis
+- Móveis e objetos (cerca de 75, girados e em várias cores): sala, quarto, escritório, cozinha, banheiro, igreja, paranormal e depósito. Itens pequenos pousam em cima dos móveis
 - Na rua e na natureza: poste com fiação automática, placas, hidrante, caixa de correio, lata de lixo, sedã antigo, letreiro de motel, bomba de gasolina, pinheiro, árvores, arbusto, lápide e cruz
 - Céu: dia, nublado, fim de tarde, noite, neblina e tabuleiro (fundo preto). O desgaste das superfícies é ajustável
 - Dois mapas de exemplo em **Mapas**: um casarão (salão, escritório, capela, dormitório, cozinha, banheiro, garagem) e uma parada de estrada
@@ -24,7 +27,7 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 
 O botão **Jogar** (F2) trava o cenário e troca a imagem: sombra de contato, névoa com volume, brilho das luzes e interiores escuros, com sol e lua entrando pelas janelas.
 
-- Personagens provisórios (tortas): adicionar, renomear, ocultar, excluir e arrastar. Alt solta da grade
+- Personagens provisórios (tortas): adicionar, renomear, ocultar, excluir e arrastar livremente. Alt encaixa na grade e Esc desfaz o arrasto
 - Botão direito no cenário: mover, girar, deletar, abrir, acender ou apagar
 - Menu lateral (seta na borda, ou Q): hora do dia, sol, lua, nuvens, chuva, tempestade, neve, cinzas, névoa e sua cor, luzes, elementos do Outro Lado e imagem
 - Tudo fica guardado no mapa
