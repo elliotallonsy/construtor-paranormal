@@ -19,6 +19,9 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 - Externo: terra, seis cercas e três muros, todos com portão. Dois portões seguidos viram um portão duplo
 - Telhados: shingle, metal, varanda com colunas automáticas, reto e de barro. Um clique cobre a casa inteira
 - Mais de 150 móveis e objetos, girados e em várias cores: sala, quarto, escritório, cozinha, banheiro, igreja, paranormal, depósito, rua e cemitério, com decorações de mesa e de altar
+- Versões: 43 objetos vêm com ou sem os complementos (arma com balas, só a arma, só as balas), num painel ao lado do catálogo ou no botão direito
+- **Duplicar**: um clique copia piso, parede, porta, cerca, telhado ou objeto com a mesma cor, giro e versão. A barra guarda os últimos usados
+- **Grafite**: marque uma área da parede ou do piso, de até 4,5 m, e pinte com spray, pincel, marcador ou giz
 - Objetos e personagens sobem nos móveis ao arrastar, e o móvel carrega junto o que está em cima dele
 - Na rua e na natureza: poste com fiação automática, placas, hidrante, caixa de correio, lata de lixo, sedã antigo, letreiro de motel, bomba de gasolina, pinheiro, árvores, arbusto, lápide e cruz
 - Céu: dia, nublado, fim de tarde, noite, neblina e tabuleiro (fundo preto). O desgaste das superfícies é ajustável
@@ -60,11 +63,21 @@ Ferramenta **Luz** (I): clique numa sala fechada e escolha entre arandelas, lust
 | Mover arrastando | Shift + scroll |
 | Zoom | Scroll |
 | Ferramentas | 1 a 9 e 0 |
+| Duplicar o que está sob o cursor | Clique com a rodinha, ou Q |
+| Grafite | K |
 | Pincel de terra | [ e ] mudam o tamanho, Shift liga ao último traço, X limpa |
 | Telhados, céu | J, L |
 | Trocar de andar | Page Up, Page Down |
 | Vista de cima, paredes baixas, grade, enquadrar, som | T, H, G, F, M |
 | Desfazer, refazer | Ctrl+Z, Ctrl+Y |
+
+## Desempenho
+
+- A sombra do sol fica guardada e só é refeita quando algo se mexe ou a câmera se afasta. Antes, ela redesenhava o mapa inteiro a cada quadro
+- Cada modelo tem três versões mais simples, feitas na hora, em que somem os triângulos menores que um pixel. A troca segue a distância
+- Com a câmera dentro de casa, a grama e os objetos de fora ficam mais simples; na rua, os de dentro
+- Ao editar, só são remontados os grupos de objetos que mudaram
+- Com a mesa parada, o modo Jogar desenha 30 quadros por segundo; ao mexer, volta ao normal
 
 ## Código
 
