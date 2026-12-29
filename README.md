@@ -7,7 +7,10 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 ## O que faz
 
 - Grade infinita, em que cada quadrado vale 1,5 m
-- Chão e paredes de madeira ou cinza, por clique, linha, área ou sala fechada
+- Pisos: liso, tábua corrida, tábua larga, espinha de peixe, taco e concreto
+- Paredes: lisa, lambri, ripas, tábuas, concreto e tijolo, com um material de cada lado se quiser
+- Cores próprias para cada material, porta e janela
+- Construção por clique, linha, área ou sala fechada
 - Três portas e três janelas que abrem, em qualquer ponto da parede, de 30 em 30 cm
 - Apagar, desfazer e refazer
 - Vários mapas, salvos sozinhos no navegador
@@ -23,6 +26,7 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 | Andar | W A S D |
 | Subir e descer | Espaço, Ctrl ou C |
 | Abrir portas e janelas | E |
+| Personalizar a parede sob o cursor | P |
 | Mover arrastando | Shift + scroll |
 | Zoom | Scroll |
 | Ferramentas | 1 a 6 |
@@ -31,5 +35,5 @@ Editor 3D de mapas para mesas de RPG de Ordem Paranormal, direto no navegador. P
 
 ## Código
 
-O jogo está em `index.html`, sem etapa de build. As texturas e molduras de madeira ficam em `madeira/` e foram feitas no Blender com `blender/fazer_madeira.py`. Portas e janelas ficam em `portas/`, feitas com `blender/fazer_portas.py`. O 3D usa three.js e os sons são gerados na hora pelo navegador.
+O jogo está em `index.html`, sem etapa de build. As texturas e molduras de madeira ficam em `madeira/` e foram feitas no Blender com `blender/fazer_madeira.py`. Concreto, tijolo e outros padrões ficam em `acabamentos/` (`blender/fazer_acabamentos.py`). Portas e janelas ficam em `portas/`, feitas com `blender/fazer_portas.py`. O 3D usa three.js e os sons são gerados na hora pelo navegador.
 O site é a branch `main`: cada envio atualiza a página em alguns minutos.
