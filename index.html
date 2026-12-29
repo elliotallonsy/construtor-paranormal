@@ -177,22 +177,8 @@ grid.frustumCulled=false;scene.add(grid);
 const root=new THREE.Group();scene.add(root);
 const groups=new Map(), M4=new THREE.Matrix4(), col=new THREE.Color();
 let low=false;
-const pieceId=a=>a.join(), born=new Map(), GROW=260; // peças recém-colocadas: id → instante em que começam a subir
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const back=t=>1+2.2*(t-1)**3+1.2*(t-1)**2; // passa um pouco do ponto e assenta
 const quat=new THREE.Quaternion(),vp=new THREE.Vector3(),vs=new THREE.Vector3();
-function poseGrowing(g,now){ // devolve true enquanto ainda houver peça subindo neste bloco
-  const list=g.userData.grow;if(!list?.length)return false;
-  let live=false;const touched=new Set();
-  for(const o of list){
-    const t=Math.min(1,Math.max(0,(now-o.t0)/GROW)),e=t>0?back(t):0;if(t<1)live=true;
-    if(o.wall){vp.set(o.p[0],0,o.p[1]);vs.set(o.s[0],Math.max(.001,o.s[1]*e),o.s[2])}
-    else{const k=t>0?.55+.45*e:.001;vp.set(o.p[0],(1-t)*(1-t)*.45,o.p[1]);vs.set(o.s[0]*k,o.s[1],o.s[2]*k)}
-    o.m.setMatrixAt(o.i,M4.compose(vp,quat,vs));touched.add(o.m);
-  }
-  touched.forEach(m=>m.instanceMatrix.needsUpdate=true);
-  if(!live)g.userData.grow=null;return live;
-}
 const chunkXZ=k=>k.split('_').map(Number);
 function buildChunk(k){
   const old=groups.get(k);
@@ -203,11 +189,11 @@ function buildChunk(k){
     if(f)fl.push({at:[0,wx,wz],v:f,p:[x+.5,z+.5],s:[1,FLOOR_H,1]});
     if(h)wl.push({at:[1,wx,wz],v:h,p:[x+.5,z],s:[1-WALL_T,WALL_H,WALL_T]});
     if(v)wl.push({at:[2,wx,wz],v,p:[x,z+.5],s:[WALL_T,WALL_H,1-WALL_T]});
-    const ends=[[1,wx,wz],[2,wx,wz],[1,wx-1,wz],[2,wx,wz-1]].filter(a=>cell(...a)),e=ends[0];
-    if(e)wl.push({at:e,ends,v:cell(...e),p:[x,z],s:[WALL_T,WALL_H,WALL_T]});
+    const e=[[1,wx,wz],[2,wx,wz],[1,wx-1,wz],[2,wx,wz-1]].find(a=>cell(...a));
+    if(e)wl.push({at:e,v:cell(...e),p:[x,z],s:[WALL_T,WALL_H,WALL_T]});
   }
   if(!fl.length&&!wl.length)return;
-  const g=new THREE.Group();g.userData={cx,cz,grow:[]};const now=performance.now();
+  const g=new THREE.Group();g.userData={cx,cz};
   for(const [items,mat,key] of [[fl,floorMat,'floor'],[wl,wallMat,'wall']]){
     if(!items.length)continue;
     const m=new THREE.InstancedMesh(unit,mat,items.length);
@@ -219,10 +205,8 @@ function buildChunk(k){
     m.userData={at:items.map(o=>o.at),wall:key==='wall'};m.castShadow=key==='wall';m.receiveShadow=true;
     if(key==='wall')m.scale.y=low?.12:1;
     m.computeBoundingSphere();g.add(m);
-    if(born.size)items.forEach((o,i)=>{const ts=(o.ends||[o.at]).map(a=>born.get(pieceId(a)));
-      if(ts.every(t=>t!==undefined&&now-t<GROW))g.userData.grow.push({m,i,p:o.p,s:o.s,wall:key==='wall',t0:Math.min(...ts)})});
   }
-  groups.set(k,g);root.add(g);placeGroup(g);poseGrowing(g,now);
+  groups.set(k,g);root.add(g);placeGroup(g);
 }
 /* Origem flutuante: a cena é desenhada perto do zero, então longe do centro nada treme. */
 const origin={x:0,z:0};
@@ -289,17 +273,17 @@ function fit(){
 /* ───────── Lascas de concreto: poucas, pequenas e rápidas ───────── */
 const CHIPS=160,chips=[],chipMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x9a999c,roughness:1}),CHIPS);
 chipMesh.count=0;chipMesh.frustumCulled=false;scene.add(chipMesh);
-function spray(at,delay,n,force){ // at = [camada,x,z]
+function spray(at,n,force){ // at = [camada,x,z]
   for(let i=0;i<n&&chips.length<CHIPS;i++){
     const u=Math.random(),a=Math.random()*6.283,[l,x,z]=at,v=(.35+Math.random()*.7)*force;
     const p=l===0?(Math.random()<.5?[x+u,z+(Math.random()<.5?0:1)]:[x+(Math.random()<.5?0:1),z+u]):l===1?[x+u,z]:[x,z+u];
-    chips.push({x:p[0],y:.05,z:p[1],vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:(.8+Math.random()*1.1)*force,s:.025+Math.random()*.045,r:a,t:-delay/1000,life:.35+Math.random()*.3});
+    chips.push({x:p[0],y:.05,z:p[1],vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:(.8+Math.random()*1.1)*force,s:.025+Math.random()*.045,r:a,t:0,life:.35+Math.random()*.3});
   }
 }
 const eul=new THREE.Euler();
 function moveChips(dt){
   if(!chips.length)return;let n=0;
-  for(let i=chips.length;i--;){const c=chips[i];c.t+=dt;if(c.t>c.life){chips.splice(i,1);continue}if(c.t<0)continue;
+  for(let i=chips.length;i--;){const c=chips[i];c.t+=dt;if(c.t>c.life){chips.splice(i,1);continue}
     c.vy-=7*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;c.y+=c.vy*dt;if(c.y<.03){c.y=.03;c.vy*=-.25;c.vx*=.6;c.vz*=.6}
     vp.set(c.x-origin.x,c.y,c.z-origin.z);vs.setScalar(c.s*(1-(c.t/c.life)**3));eul.set(c.r+c.t*6,c.r*2,c.t*5);
     chipMesh.setMatrixAt(n++,M4.compose(vp,quat.setFromEuler(eul),vs))}
@@ -325,8 +309,8 @@ function play(kind,n=1){
   if(kind==='tick'){grit(t0,2600*j(),.05,.025);return}
   if(kind==='erase'){grit(t0,900*j(),.22,.16,'lowpass');grit(t0+.05,1700*j(),.07,.12);thud(t0,70*j(),.16,.12);return}
   if(kind==='undo'){thud(t0,170*j(),.12,.07);return}
-  const hits=Math.min(5,Math.ceil(Math.sqrt(n))),span=Math.min(.35,hits*.055); // áreas grandes: algumas batidas em cascata, não centenas
-  for(let i=0;i<hits;i++){const t=t0+.05+span*i/hits,v=i===hits-1?1:.55;
+  const hits=Math.min(3,Math.ceil(Math.sqrt(n)/2)),span=hits*.03; // áreas grandes: até três batidas juntas, não centenas
+  for(let i=0;i<hits;i++){const t=t0+span*i/hits,v=i?.45:1;
     if(kind==='wall'){thud(t,82*j(),.42*v,.17);grit(t,520*j(),.2*v,.09);grit(t+.012,1900*j(),.05*v,.05)}
     else{thud(t,135*j(),.3*v,.1);grit(t,1250*j(),.13*v,.05)}}
 }
@@ -407,27 +391,23 @@ function show(px,py){
   canvas.style.cursor=tool==='pan'?(gesture?'grabbing':'grab'):'crosshair';draw();
 }
 const undo=[],redo=[];
-function settle(ch,i,from){ // aplica as mudanças; as peças novas sobem em onda a partir de onde o arrasto começou
-  const now=performance.now(),d=c=>from?Math.hypot(c[1]+.5-from.x,c[2]+.5-from.z):0;
-  let far=1;for(const c of ch)far=Math.max(far,d(c));
-  const wave=Math.min(380,far*32),rate=Math.min(1,40/ch.length);
-  for(const [k,t] of born)if(now-t>GROW)born.delete(k);
-  let added=0,wall=0;
+function settle(ch,i,placing){ // aplica as mudanças, com som e algumas lascas
+  const rate=calm.matches?0:Math.min(1,40/ch.length);let added=0,wall=0;
   for(const c of ch){
-    put(c[0],c[1],c[2],c[i]);const id=pieceId(c.slice(0,3)),delay=d(c)/far*wave;
-    if(c[i]){added++;if(c[0])wall++;if(!calm.matches){born.set(id,now+delay);if(from&&Math.random()<rate)spray(c,delay+(c[0]?60:GROW*.7),c[0]?4:3,.8)}}
-    else{born.delete(id);if(!calm.matches&&Math.random()<rate)spray(c,0,c[0]?7:4,1.2)}
+    put(c[0],c[1],c[2],c[i]);
+    if(c[i]){added++;if(c[0])wall++;if(placing&&Math.random()<rate)spray(c,c[0]?4:3,.8)}
+    else if(Math.random()<rate)spray(c,c[0]?7:4,1.2);
   }
-  play(!from?'undo':!added?'erase':wall?'wall':'floor',added);
+  play(!placing?'undo':!added?'erase':wall?'wall':'floor',added);
 }
 function commit(){
   if(preview){
     const v=preview.on?1:0,ch=preview.cells.map(c=>[...c,cell(...c),v]).filter(c=>c[3]!==c[4]);
-    if(ch.length){undo.push(ch);if(undo.length>300)undo.shift();redo.length=0;settle(ch,4,stroke?.p);changed()}
+    if(ch.length){undo.push(ch);if(undo.length>300)undo.shift();redo.length=0;settle(ch,4,true);changed()}
   }
   stroke=null;
 }
-function step(from,to,i){const ch=from.pop();if(!ch||stroke)return ch&&from.push(ch);to.push(ch);settle(ch,i,null);changed();show(hover?.x,hover?.y)}
+function step(from,to,i){const ch=from.pop();if(!ch||stroke)return ch&&from.push(ch);to.push(ch);settle(ch,i,false);changed();show(hover?.x,hover?.y)}
 const doUndo=()=>step(undo,redo,3),doRedo=()=>step(redo,undo,4);
 function changed(){refresh();saveSoon()}
 function refresh(){redraw.forEach(buildChunk);redraw.clear();$('empty').hidden=!ready||!isEmpty();$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;draw()}
@@ -504,7 +484,6 @@ function loop(t){
     const h=(...c)=>c.some(k=>held.has(k))?1:0,f=h('KeyW','ArrowUp')-h('KeyS','ArrowDown'),r=h('KeyD','ArrowRight')-h('KeyA','ArrowLeft'),v=Math.max(7,cam.dist)*dt*.9,s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);
     cam.x+=(-s*f+c*r)*v;cam.z+=(-c*f-s*r)*v;const q=h('KeyE')-h('KeyQ');if(q){lookDist=cam.dist;look(q*dt*1.6,0)}aim();show(hover?.x,hover?.y);
   }
-  const now=performance.now();groups.forEach(g=>{if(poseGrowing(g,now))draw();else if(g.userData.grow===null){delete g.userData.grow;draw()}});
   moveChips(dt);glide(dt);
   if(need){need=false;R.render(scene,camera)}
   requestAnimationFrame(loop);
@@ -565,7 +544,7 @@ async function openMap(m){
     world.set(c.k,[unpackLayer(c.f),unpackLayer(c.h),unpackLayer(c.v)]);
     const [x,z]=chunkXZ(c.k);redraw.add(c.k).add((x+1)+'_'+z).add(x+'_'+(z+1));
   }
-  unsaved.clear();born.clear();map=m;ls.try('opm:last',m.id);$('name').value=m.name;$('name').disabled=false;ready=true;refresh();
+  unsaved.clear();map=m;ls.try('opm:last',m.id);$('name').value=m.name;$('name').disabled=false;ready=true;refresh();
   const v=ls.get('opm:view:'+m.id);if(v&&['x','z','yaw','pitch','dist'].every(k=>Number.isFinite(v[k]))){Object.assign(cam,{y:0},v);aim()}else fit();
   saved();
 }
